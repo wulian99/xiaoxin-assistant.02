@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>孝芯饮 · 智能康养净饮机</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #F5F7F5;
+            font-family: system-ui, 'Segoe UI', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+            color: #1F2E1A;
+            padding-bottom: 70px;
+        }
+        .app {
+            max-width: 450px;
+            margin: 0 auto;
+            background: #FEFEF7;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            border-radius: 28px 28px 0 0;
+            overflow: hidden;
+            position: relative;
+        }
+        .status-bar {
+            padding: 12px 20px 6px;
+            font-size: 0.75rem;
+            color: #4A6741;
+            display: flex;
+            justify-content: space-between;
+            background: #FEFEF7;
+        }
+        .main-content {
+            padding: 0 18px 20px;
+        }
+        .page {
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+        .active-page {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03), 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid #E9F0E3;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            font-weight: 600;
+            color: #2C5E2A;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .metric {
+            background: #F9FCF5;
+            border-radius: 24px;
+            padding: 12px;
+            text-align: center;
+        }
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #3C7A36;
+        }
+        .metric-label {
+            font-size: 0.75rem;
+            color: #6E8B64;
+        }
+        button, .btn-like {
+            background: #437F3A;
+            border: none;
+            color: white;
+            font-weight: 500;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.1s;
+            width: 100%;
+        }
+        button:active { transform: scale(0.97); background: #2F632A; }
+        .btn-outline {
+            background: white;
+            border: 1px solid #B9D6AB;
+            color: #2A662A;
+        }
+        .slider-container {
+            margin: 20px 0;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: #437F3A;
+        }
+        .filter-card {
+            background: #EDF4E6;
+            border-radius: 24px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+        .health-data-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #E4EDDB;
+        }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            max-width: 450px;
+            width: 100%;
+            background: #FFFFFFEE;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid #E0ECCF;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 16px;
+            z-index: 10;
+        }
+        .nav-item {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6F8F64;
+            transition: 0.1s;
+            cursor: pointer;
+            flex: 1;
+        }
+        .nav-item.active {
+            color: #3C7A36;
+            font-weight: 600;
+        }
+        .nav-icon {
+            font-size: 1.5rem;
+            display: block;
+        }
+        .voice-shortcut {
+            background: #F1F6EC;
+            border-radius: 40px;
+            padding: 10px 16px;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: space-between;
+        }
+        .voice-shortcut span {
+            font-size: 0.85rem;
+            color: #4F7547;
+        }
+        .inline-voice-btn {
+            background: #E2EFD8;
+            border-radius: 30px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .symptom-tag {
+            background: #F1F7EC;
+            border-radius: 40px;
+            padding: 6px 14px;
+            display: inline-block;
+            margin: 4px 6px 4px 0;
+            font-size: 0.75rem;
+            border: 1px solid #CDE2BD;
+            cursor: pointer;
+        }
+        .symptom-tag.selected {
+            background: #437F3A;
+            color: white;
+        }
+        .result-bubble {
+            background: #F4F9EF;
+            border-radius: 24px;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+        }
+        .status-badge {
+            background: #DFEED4;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+        }
+        footer {
+            font-size: 0.65rem;
+            text-align: center;
+            color: #9CB692;
+            margin: 24px 0 40px;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .text-small { font-size: 0.75rem; }
+        .text-large { font-size: 1.2rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="status-bar">
+        <span>📅 03月09日 星期一</span>
+        <span>🔋 12:00</span>
+    </div>
+
+    <div class="main-content">
+        <!-- 首页 -->
+        <div id="pageHome" class="page active-page">
+            <div class="card" style="text-align: center;">
+                <h2 style="color:#2C6E2C; margin-bottom: 4px;">🌿 孝芯饮</h2>
+                <p style="font-size:0.8rem;">专为长辈设计的净饮机</p>
+                <div class="grid-2" style="margin-top: 16px;">
+                    <div class="metric">
+                        <div class="metric-value" id="todayWaterDisplay">1250</div>
+                        <div class="metric-label">今日饮水 (ml)</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="sleepScoreDisplay">82</div>
+                        <div class="metric-label">睡眠评分</div>
+                        <div class="text-small">状态：非常出色</div>
+                    </div>
+                </div>
+                <div class="flex-between" style="margin-top: 12px;">
+                    <span>📡 设备当前运行正常</span>
+                    <span class="status-badge">✅ 在线</span>
+                </div>
+            </div>
+
+            <div class="grid-2" style="gap: 12px; margin-bottom: 20px;">
+                <button id="quickDrinkBtn" class="btn-outline" style="background: white;">💧 立即饮水</button>
+                <button id="quickSleepBtn" class="btn-outline" style="background: white;">😴 睡眠报告</button>
+                <button id="quickHealthBtn" class="btn-outline" style="background: white;">📋 健康上报</button>
+                <button id="quickTcmBtn" class="btn-outline" style="background: white;">🌱 中医建议</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">📊 昨日精选数据</div>
+                <div class="grid-2">
+                    <div><span class="metric-label">⏰ 起床时间</span><div class="text-large">06:30</div></div>
+                    <div><span class="metric-label">😴 深睡时长</span><div class="text-large">4.2 小时</div></div>
+                    <div><span class="metric-label">❤️ 测量血压</span><div class="text-large">125/80</div><span class="text-small">状态：正常</span></div>
+                    <div><span class="metric-label">🌿 中医体质</span><div class="text-large" id="homeConstitution">阴虚体质</div></div>
+                </div>
+            </div>
+
+            <div class="card" style="background: #F2F9EA;">
+                <div class="flex-between">
+                    <div><strong>🍵 安神助眠滤芯</strong><br><span class="text-small">主要成分：百合、枸杞、酸枣仁</span></div>
+                    <div><span class="status-badge">剩余寿命 15天</span></div>
+                </div>
+                <button id="buyFilterBtn" class="btn-outline" style="margin-top: 12px; background: white;">🛒 立即一键购新</button>
+            </div>
+
+            <div class="voice-shortcut">
+                <span>🎤 点击说话，如“记录喝水”、“呼叫父母”</span>
+                <div id="homeVoiceBtn" class="inline-voice-btn">🎙️ 按住说话</div>
+            </div>
+            <div id="voiceHint" class="text-small" style="margin: 8px 0 4px; color:#6F8F64;"></div>
+            <footer>守护您的每一杯健康好水<br>服务热线：400-123-4567</footer>
+        </div>
+
+        <!-- 饮水页面 -->
+        <div id="pageDrink" class="page">
+            <div class="card" style="text-align: center;">
+                <h3>💧 立即饮水</h3>
+                <div class="slider-container">
+                    <div class="slider-label"><span>🌡️ 水温</span><span id="tempValue">25℃</span></div>
+                    <input type="range" id="tempSlider" min="5" max="85" value="25" step="1">
+                </div>
+                <div class="slider-container">
+                    <div class="slider-label"><span>💨 水流大小</span><span id="flowValue">1.2 L/min</span></div>
+                    <input type="range" id="flowSlider" min="0.3" max="2.0" value="1.2" step="0.05">
+                </div>
+                <button id="startPourBtn" style="margin-top: 16px;">💧 开始出水</button>
+                <div id="pourMsg" class="result-bubble" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- 睡眠页面 -->
+        <div id="pageSleep" class="page">
+            <div class="card">
+                <div class="flex-between"><h3>😴 睡眠评分</h3><span class="metric-value" id="sleepScoreDetail">82</span></div>
+                <canvas id="sleepChart" width="300" height="150" style="width:100%; max-height:150px; margin:12px 0;"></canvas>
+                <div class="metric-label">睡眠时段质量分析</div>
+                <div id="sleepAnalysis" class="result-bubble">睡眠质量高入睡快，夜间觉醒少</div>
+                <div class="card-header" style="margin-top: 8px;">✨ 改善建议</div>
+                <div id="sleepAdvice">保持卧室黑暗安静，睡前避免使用电子设备</div>
+                <div class="card-header" style="margin-top: 12px;">🌿 助眠药方建议</div>
+                <div id="sleepHerb">酸枣仁15g 合欢花20g 首乌藤20g</div>
+                <button id="refreshSleepAdvice" class="btn-outline" style="margin-top: 16px;">🔁 AI生成改善建议</button>
+            </div>
+        </div>
+
+        <!-- 健康页面 -->
+        <div id="pageHealth" class="page">
+            <div class="card">
+                <h3>📋 健康上报功能</h3>
+                <div class="grid-2" style="gap:12px; margin:12px 0;">
+                    <button id="bpBtn" class="btn-outline">❤️ 血压数据</button>
+                    <button id="gluBtn" class="btn-outline">🩸 血糖数据</button>
+                    <button id="hrBtn" class="btn-outline">💓 心率记录</button>
+                    <button id="tempRecordBtn" class="btn-outline">🌡️ 体温记录</button>
+                </div>
+                <textarea id="healthNote" rows="2" placeholder="异常情况备注：" style="width:100%; border-radius:24px; padding:10px;"></textarea>
+                <div class="flex-between" style="margin: 12px 0;">
+                    <button id="analyzeHealthBtn" style="flex:1; margin-right: 8px;">🤖 健康数据分析</button>
+                    <button id="analyzeAbnormalBtn" class="btn-outline" style="flex:1;">⚠️ 异常数据分析</button>
+                </div>
+                <div id="healthAnalysisResult" class="result-bubble"></div>
+            </div>
+            <div class="card">
+                <h3>📈 关键数据趋势</h3>
+                <canvas id="trendChart" width="300" height="120" style="width:100%; max-height:120px;"></canvas>
+                <div class="grid-2" style="margin-top: 12px;">
+                    <div><span class="metric-label">血压</span><div id="bpValue">135/85 mmHg</div></div>
+                    <div><span class="metric-label">血糖</span><div id="glucoseValue">7.8 mmol/L</div></div>
+                    <div><span class="metric-label">心率</span><div id="hrValue">72 次/分</div></div>
+                    <div><span class="metric-label">体温</span><div id="bodyTempValue">36.5 ℃</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中医页面 -->
+        <div id="pageTcm" class="page">
+            <div class="card">
+                <h3>🌿 体质分析</h3>
+                <div class="flex-between"><span>当前体质</span><span id="tcmConstitution" style="font-weight:bold;">阴虚体质</span></div>
+                <div id="tcmAdvice" class="result-bubble" style="margin-top: 8px;">晨起打太极 · 申时茶 · 饮食调理：山药粥、枸杞茶</div>
+                <button id="moreTcmBtn" class="btn-outline" style="margin-top: 12px;">📖 查看详情 & AI调理方案</button>
+            </div>
+            <div class="card">
+                <div class="card-header">🧘 症状自测（辅助辨识）</div>
+                <div id="symptomContainer" style="margin-bottom: 12px;"></div>
+                <button id="identifyTcmBtn">🔍 AI辅助体质辨识</button>
+                <div id="tcmResult" class="result-bubble" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" data-page="home"><span class="nav-icon">🏠</span><span>首页</span></div>
+        <div class="nav-item" data-page="drink"><span class="nav-icon">💧</span><span>饮水</span></div>
+        <div class="nav-item" data-page="sleep"><span class="nav-icon">😴</span><span>睡眠</span></div>
+        <div class="nav-item" data-page="health"><span class="nav-icon">📊</span><span>健康</span></div>
+        <div class="nav-item" data-page="tcm"><span class="nav-icon">🌿</span><span>中医</span></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    (function() {
+        const API_URL = '/api/chat';   // 后端地址，部署后自动指向 Vercel 函数
+
+        // ---------- 通用 AI 调用函数 ----------
+        async function getAIAdvice(prompt, systemPrompt = null) {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [{ role: 'user', content: prompt }],
+                        systemPrompt: systemPrompt || "你是孝芯康养助手，一位温柔专业的中医健康顾问，擅长用亲切的方言与老人沟通，只提供养生建议，不替代医生诊断。"
+                    })
+                });
+                const data = await response.json();
+                return data.reply || "AI暂时无法响应，请稍后再试。";
+            } catch(e) {
+                console.error(e);
+                return "网络问题，稍后重试。";
+            }
+        }
+
+        // ---------- 页面切换 ----------
+        const pages = {
+            home: document.getElementById('pageHome'),
+            drink: document.getElementById('pageDrink'),
+            sleep: document.getElementById('pageSleep'),
+            health: document.getElementById('pageHealth'),
+            tcm: document.getElementById('pageTcm')
+        };
+        function switchPage(pageId) {
+            Object.keys(pages).forEach(id => pages[id].classList.remove('active-page'));
+            pages[pageId].classList.add('active-page');
+            document.querySelectorAll('.nav-item').forEach(item => {
+                if(item.dataset.page === pageId) item.classList.add('active');
+                else item.classList.remove('active');
+            });
+            if(pageId === 'sleep') renderSleepChart();
+            if(pageId === 'health') renderTrendChart();
+        }
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => switchPage(item.dataset.page));
+        });
+        document.getElementById('quickDrinkBtn')?.addEventListener('click',()=>switchPage('drink'));
+        document.getElementById('quickSleepBtn')?.addEventListener('click',()=>switchPage('sleep'));
+        document.getElementById('quickHealthBtn')?.addEventListener('click',()=>switchPage('health'));
+        document.getElementById('quickTcmBtn')?.addEventListener('click',()=>switchPage('tcm'));
+
+        // ---------- 饮水控制 ----------
+        const tempSlider = document.getElementById('tempSlider');
+        const flowSlider = document.getElementById('flowSlider');
+        const tempValue = document.getElementById('tempValue');
+        const flowValue = document.getElementById('flowValue');
+        if(tempSlider) tempSlider.addEventListener('input', (e) => { tempValue.innerText = e.target.value + "℃"; });
+        if(flowSlider) flowSlider.addEventListener('input', (e) => { flowValue.innerText = parseFloat(e.target.value).toFixed(1) + " L/min"; });
+        document.getElementById('startPourBtn')?.addEventListener('click', () => {
+            const msgDiv = document.getElementById('pourMsg');
+            msgDiv.style.display = 'block';
+            msgDiv.innerHTML = `💧 出水成功 · 水温${tempSlider?.value || 25}℃ · 流速${flowSlider?.value || 1.2}L/min<br>👵 温馨提示：小口慢饮，健康常伴。`;
+        });
+
+        // ---------- 睡眠图表 ----------
+        let sleepChart;
+        function renderSleepChart() {
+            const ctx = document.getElementById('sleepChart')?.getContext('2d');
+            if(!ctx) return;
+            if(sleepChart) sleepChart.destroy();
+            sleepChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: ['22:00','23:00','00:00','01:00','02:00','03:00','04:00','05:00','06:00'],
+                        datasets: [{ label: '睡眠深度', data: [40,90,80,70,68,75,82,85,70], borderColor: '#437F3A', tension: 0.2 }] },
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } } }
+            });
+        }
+        document.getElementById('refreshSleepAdvice')?.addEventListener('click', async () => {
+            const adviceDiv = document.getElementById('sleepAdvice');
+            const herbDiv = document.getElementById('sleepHerb');
+            adviceDiv.innerText = "🤖 正在生成...";
+            const res = await getAIAdvice("用户睡眠评分82分，深睡4.2小时，请给出改善睡眠的建议和助眠食疗方（药食同源）。");
+            if(res) adviceDiv.innerText = res.split('\n')[0] || res;
+            const herbRes = await getAIAdvice("针对睡眠质量一般的老人，推荐三种药食同源助眠食材，简单易懂。");
+            if(herbRes) herbDiv.innerText = herbRes.slice(0, 80);
+        });
+
+        // ---------- 健康趋势图表 ----------
+        let trendChart;
+        function renderTrendChart() {
+            const ctx = document.getElementById('trendChart')?.getContext('2d');
+            if(!ctx) return;
+            if(trendChart) trendChart.destroy();
+            trendChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: ['14:00','16:00','18:00','20:00','24:00'], datasets: [{ label: '血压(收缩压)', data: [130,132,135,138,134], borderColor: '#8FBC8F' }] }
+            });
+        }
+        document.getElementById('analyzeHealthBtn')?.addEventListener('click', async () => {
+            const note = document.getElementById('healthNote').value;
+            const resultDiv = document.getElementById('healthAnalysisResult');
+            resultDiv.innerText = "📊 AI分析中...";
+            const prompt = `血压135/85，血糖7.8，心率72，备注:${note}。给出健康提醒及中医调养建议。`;
+            const reply = await getAIAdvice(prompt);
+            resultDiv.innerText = reply;
+        });
+        document.getElementById('analyzeAbnormalBtn')?.addEventListener('click', async () => {
+            const resultDiv = document.getElementById('healthAnalysisResult');
+            resultDiv.innerText = "⚠️ AI分析异常指标中...";
+            const reply = await getAIAdvice("用户血压偏高135/85，血糖7.8，请分析风险并建议饮食作息。");
+            resultDiv.innerText = reply;
+        });
+        document.getElementById('bpBtn')?.addEventListener('click',()=>{ document.getElementById('healthNote').value += "血压135/85，"});
+        document.getElementById('gluBtn')?.addEventListener('click',()=>{ document.getElementById('healthNote').value += "血糖7.8，"});
+
+        // ---------- 中医症状辨识 ----------
+        const symptomList = ["怕冷","手脚冰凉","口干咽燥","五心烦热","失眠多梦","腰膝酸软","神疲乏力","大便黏腻","情绪抑郁"];
+        let selectedSymptoms = [];
+        const symptomContainer = document.getElementById('symptomContainer');
+        function renderSymptomTags() {
+            if(!symptomContainer) return;
+            symptomContainer.innerHTML = '';
+            symptomList.forEach(sym => {
+                const tag = document.createElement('span');
+                tag.className = 'symptom-tag';
+                if(selectedSymptoms.includes(sym)) tag.classList.add('selected');
+                tag.innerText = sym;
+                tag.onclick = () => {
+                    if(selectedSymptoms.includes(sym)) selectedSymptoms = selectedSymptoms.filter(s=>s!==sym);
+                    else selectedSymptoms.push(sym);
+                    renderSymptomTags();
+                };
+                symptomContainer.appendChild(tag);
+            });
+        }
+        renderSymptomTags();
+        document.getElementById('identifyTcmBtn')?.addEventListener('click', async () => {
+            const resultDiv = document.getElementById('tcmResult');
+            if(selectedSymptoms.length === 0) {
+                resultDiv.style.display = 'block';
+                resultDiv.innerText = "请至少选择2个症状。";
+                return;
+            }
+            resultDiv.style.display = 'block';
+            resultDiv.innerText = "🌿 AI正在辨证...";
+            const prompt = `用户症状:${selectedSymptoms.join('、')}。请判断中医体质类型(阴虚/阳虚/气虚/痰湿/血瘀等)，并给出养生建议和孝芯饮滤芯推荐。`;
+            const reply = await getAIAdvice(prompt);
+            resultDiv.innerText = reply;
+            const constitutionMatch = reply.match(/(阴虚质|阳虚质|气虚质|痰湿质|血瘀质|湿热质|气郁质)/);
+            if(constitutionMatch) {
+                document.getElementById('tcmConstitution').innerText = constitutionMatch[0];
+                document.getElementById('homeConstitution').innerText = constitutionMatch[0];
+            }
+        });
+        document.getElementById('moreTcmBtn')?.addEventListener('click', async () => {
+            const resultDiv = document.getElementById('tcmResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerText = "🤖 生成个性化调理方案...";
+            const reply = await getAIAdvice("用户阴虚体质，请给出每日作息、饮食、茶饮详细调理建议。");
+            resultDiv.innerText = reply;
+        });
+
+        // ---------- 语音识别 ----------
+        let recognition = null;
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'zh-CN';
+            recognition.interimResults = false;
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('voiceHint').innerText = `🎤 您说: ${transcript}`;
+                handleVoiceCommand(transcript);
+            };
+            recognition.onerror = () => { document.getElementById('voiceHint').innerText = '语音识别失败'; };
+        }
+        function handleVoiceCommand(cmd) {
+            if(cmd.includes('喝水') || cmd.includes('饮水')) switchPage('drink');
+            else if(cmd.includes('睡眠') || cmd.includes('睡觉')) switchPage('sleep');
+            else if(cmd.includes('健康') || cmd.includes('上报')) switchPage('health');
+            else if(cmd.includes('中医') || cmd.includes('体质')) switchPage('tcm');
+            else if(cmd.includes('血压') || cmd.includes('血糖')) {
+                document.getElementById('healthNote').value += `记录${cmd}，`;
+                switchPage('health');
+            } else if(cmd.includes('呼叫父母')) {
+                alert("📞 模拟呼叫子女：您的健康数据已发送至子女端APP");
+            } else {
+                getAIAdvice(cmd).then(reply => {
+                    document.getElementById('voiceHint').innerHTML = `🎤 小芯：${reply}`;
+                });
+            }
+        }
+        const homeVoice = document.getElementById('homeVoiceBtn');
+        if(homeVoice && recognition) {
+            homeVoice.addEventListener('click', () => {
+                recognition.start();
+                document.getElementById('voiceHint').innerText = "🎤 聆听中...";
+            });
+        }
+
+        document.getElementById('buyFilterBtn')?.addEventListener('click', () => {
+            alert("孝芯商城即将上线，敬请期待！可订阅滤芯套餐。");
+        });
+
+        // 初始化显示睡眠评分
+        document.getElementById('sleepScoreDisplay').innerText = "82";
+        document.getElementById('sleepScoreDetail').innerText = "82";
+        renderSleepChart();
+        renderTrendChart();
+    })();
+</script>
+</body>
+</html>
